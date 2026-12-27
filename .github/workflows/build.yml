@@ -33,17 +33,32 @@ jobs:
         working-directory: game_build
         run: flutter pub get
 
-      - name: Analyze
+      - name: Analyze (report only)
         working-directory: game_build
-        run: flutter analyze || echo "Analyze warnings found - continuing"
+        run: |
+          flutter analyze > analyze.log 2>&1 || true
+          echo "===== ANALYZE: ERRORS ====="
+          grep -n "error" analyze.log | head -30 || true
+          echo "===== ANALYZE: SUMMARY ====="
+          tail -3 analyze.log || true
 
-      - name: Run tests
+      - name: Run tests (report only)
         working-directory: game_build
         run: flutter test --reporter expanded || echo "Some tests failed - continuing to build"
 
       - name: Build debug APK
         working-directory: game_build
-        run: flutter build apk --debug
+        run: |
+          set +e
+          flutter build apk --debug > build.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "========== BUILD FAILED - ERRORS =========="
+            grep -nE "Error:|error:|FAILURE|What went wrong|e: " build.log | head -40
+            echo "========== LAST 20 LINES =========="
+            tail -20 build.log
+            exit $code
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

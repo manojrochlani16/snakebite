@@ -18,7 +18,8 @@ class ChallengeEngine {
       if (category != null && category != 'all' && c.category != category) return false;
       if (type != null && c.type != type) return false;
       if (minPlayers != null && c.minPlayers > minPlayers) return false;
-      if (maxPlayers != null && c.maxPlayers != null && c.maxPlayers < maxPlayers) return false;
+      final cpMax = c.maxPlayers;
+      if (maxPlayers != null && cpMax != null && cpMax < maxPlayers) return false;
       if (maxDifficulty != null && c.difficulty > maxDifficulty) return false;
       if (excludeIds != null && excludeIds.contains(c.id)) return false;
       return true;
